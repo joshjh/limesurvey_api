@@ -6,7 +6,7 @@ Guidance for contributors and coding agents working on this project.
 
 A Java library and CLI that calls the LimeSurvey RemoteControl JSON-RPC API, which runs in a Docker container. [Limesurvey.postman_collection.json](Limesurvey.postman_collection.json) is the request contract: method names, positional parameter order and defaults come from it.
 
-- **Read-only against LimeSurvey.** Only retrieval methods are implemented: `list_surveys`, `get_survey_properties`, `get_language_properties`, `get_fieldmap`, `list_groups`, `get_group_properties`, `list_questions`, `get_question_properties`, `get_summary`, `get_response_ids`, `export_responses` and `export_responses_by_token`.
+- **Read-only client and CLI.** Only retrieval methods are implemented: `list_surveys`, `get_survey_properties`, `get_language_properties`, `get_fieldmap`, `list_groups`, `get_group_properties`, `list_questions`, `get_question_properties`, `get_summary`, `get_response_ids`, `export_responses` and `export_responses_by_token`. The separately invoked `populate` package is an explicit exception: it imports and activates sample surveys and deletes newly created surveys on failure.
 - Do not add mutation, participant, quota, site-setting or file-upload methods unless explicitly requested.
 - `get_session_key` must be called first. Its key is used by every later call, and `release_session_key` runs on close.
 - **The `sync` command writes to Postgres only**, into the dedicated `scio_limesurvey` schema (DDL in `src/main/resources/schema.sql`). Never create or alter objects outside that schema; the same database holds LimeSurvey's own `lime_*` tables.

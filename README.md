@@ -30,6 +30,38 @@ Token-specific commands also require `LIMESURVEY_TOKEN` in the environment. Do n
 
 Each invocation authenticates with `get_session_key`, uses the returned key for the requested operation, and calls `release_session_key` on exit. Errors are reported to standard error and result in a nonzero exit status, including failures to release the session.
 
+## Populate sample surveys
+
+The separately invoked population tool **changes LimeSurvey**; the normal client and CLI remain read-only. With an account permitted to import, activate, and delete surveys, run:
+
+```sh
+java -cp target/limesurvey-client-1.0.0.jar populate.PopulateSurveys
+```
+
+It uses the LimeSurvey environment settings above and creates five new active sample surveys on every run, even if surveys with the same titles already exist. Each contains ten short-text questions. The tool reports the new IDs and verifies question counts and activation through API reads. The generated LSS targets LimeSurvey database format 718 and may not work on other server versions.
+
+On failure, the tool attempts to delete only surveys it knows it created, including activated surveys; cleanup can fail. A lost import response can leave a survey whose ID is unknown. Check the reported IDs and reconcile any uncertain imports before rerunning. Existing surveys are not intentionally modified or deleted. Survey visibility and concurrent changes can limit the tool's ability to detect an unexpected reused ID.
+
+To append five completed sample responses to each of ten existing sample surveys:
+
+```sh
+java -cp target/limesurvey-client-1.0.0.jar populate.PopulateResponses
+```
+
+Use a Java runtime at least as new as the Maven compiler release configured in `pom.xml`. This separate tool requires permission to read surveys and create responses. It selects surveys titled `Sample Population Survey 1` through `Sample Population Survey 5`, including duplicate titles from multiple creation runs. It requires exactly ten matching, active surveys, each with the ten original short-text questions, and validates all of them before adding responses. Each response contains distinct Latin text for every question. Other surveys are not intentionally modified.
+
+Every run **appends** five responses per selected survey, even if responses already exist; the sample text can repeat across runs. Response IDs are printed as they are added. If a request fails or its result is lost, some responses may already have been added; check LimeSurvey and the reported IDs before rerunning. There is no automatic rollback.
+
+## Delete surveys
+
+The separate deletion tool **permanently deletes every survey visible to the account**, not just sample surveys, including their questions and responses. Back up anything needed first. Configure the LimeSurvey environment settings above and use an administrator account able to see and delete every survey:
+
+```sh
+java -cp target/limesurvey-client-1.0.0.jar populate.DeleteAllSurveys --delete-all-surveys
+```
+
+The required flag confirms the destructive operation. The tool lists the survey IDs, calls `delete_survey` for each, and checks that no surveys remain visible to the account. Visibility and delete permissions depend on the account; a restricted account cannot establish that the whole instance is empty. Surveys created concurrently are not deleted unless they were in the initial list, and will cause the final check to fail. If a request fails or its result is lost, deletion may be partial or uncertain; inspect LimeSurvey before rerunning. There is no rollback.
+
 ## Command line
 
 All commands use `--option value` pairs. IDs must be positive integers. Unless otherwise specified, list and property commands print formatted JSON to standard output. Comma-separated `--properties` and `--fields` values are optional; omitting them requests the server defaults.
