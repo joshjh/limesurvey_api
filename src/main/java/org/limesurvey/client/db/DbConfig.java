@@ -55,6 +55,11 @@ public final class DbConfig {
     private static String required(String name) {
         String value = System.getenv(name);
         if (value == null || value.isEmpty()) {
+            if (name.equals("PG_URL"))
+                return "jdbc:postgresql://localhost/mydb";
+            if (name.equals("PG_USER"))
+                return "scio_limesurvey";
+            
             throw new IllegalArgumentException("Set " + name);
         }
         return value;
