@@ -275,6 +275,9 @@ public final class Main {
     private static String requiredEnvironment(String name) {
         String value = System.getenv(name);
         if (value == null || value.isEmpty()) {
+            if (name.equals("LIMESURVEY_URL")) {
+                return "http://localhost:8080/index.php/admin/remotecontrol";
+            }
             throw new IllegalArgumentException("Set " + name);
         }
         return value;

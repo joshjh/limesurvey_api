@@ -206,6 +206,11 @@ public final class PopulateSurveys {
     private static String requiredEnvironment(String name) {
         String value = System.getenv(name);
         if (value == null || value.isEmpty()) {
+            /* default some environmental vars for ease of testing */
+            if (name.equals("LIMESURVEY_URL"))
+                return "http://localhost:8080/index.php/admin/remotecontrol";
+            if (name.equals("LIMESURVEY_USERNAME"))
+                return "admin";
             throw new IllegalArgumentException("Set " + name);
         }
         return value;
