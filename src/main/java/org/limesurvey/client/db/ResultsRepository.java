@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /** Writes survey snapshots to the scio_limesurvey schema using prepared statements only. */
 public final class ResultsRepository implements AutoCloseable {
     private static final int BATCH_SIZE = 1000;
-    private static final String S = "scio_limesurvey.";
+    private static final String t_schema = "scio_limesurvey.";
 
     private final Connection connection;
 
@@ -44,7 +44,7 @@ public final class ResultsRepository implements AutoCloseable {
 
     public long startRun() throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO " + S + "sync_run DEFAULT VALUES RETURNING run_id");
+                "INSERT INTO " + t_schema + "sync_run DEFAULT VALUES RETURNING run_id");
              ResultSet rs = ps.executeQuery()) {
             rs.next();
             long id = rs.getLong(1);
@@ -57,7 +57,7 @@ public final class ResultsRepository implements AutoCloseable {
     }
 
     public void finishRun(long runId, String status, int seen, int synced, String error) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("UPDATE " + S
+        try (PreparedStatement ps = connection.prepareStatement("UPDATE " + t_schema
                 + "sync_run SET finished_at = now(), status = ?, surveys_seen = ?, surveys_synced = ?, error = ?"
                 + " WHERE run_id = ?")) {
             ps.setString(1, status);
@@ -89,7 +89,7 @@ public final class ResultsRepository implements AutoCloseable {
     }
 
     private void upsertSurvey(long runId, SurveyData d) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO " + S
+        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO " + t_schema
                 + "survey (survey_id, title, active, start_date, expires, survey_group_id, base_language,"
                 + " last_run_id, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, now())"
                 + " ON CONFLICT (survey_id) DO UPDATE SET title = EXCLUDED.title, active = EXCLUDED.active,"
@@ -111,7 +111,7 @@ public final class ResultsRepository implements AutoCloseable {
     private void deleteChildren(int surveyId) throws SQLException {
         for (String table : new String[] {"response", "question", "question_group"}) {
             try (PreparedStatement ps = connection.prepareStatement(
-                    "DELETE FROM " + S + table + " WHERE survey_id = ?")) {
+                    "DELETE FROM " + t_schema + table + " WHERE survey_id = ?")) {
                 ps.setInt(1, surveyId);
                 ps.executeUpdate();
             }
@@ -119,7 +119,7 @@ public final class ResultsRepository implements AutoCloseable {
     }
 
     private void insertGroups(SurveyData d) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO " + S
+        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO " + t_schema
                 + "question_group (group_id, survey_id, title, group_order) VALUES (?, ?, ?, ?)")) {
             int pending = 0;
             for (SurveyData.Group g : d.groups) {
@@ -137,7 +137,7 @@ public final class ResultsRepository implements AutoCloseable {
     }
 
     private void insertQuestions(SurveyData d) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO " + S
+        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO " + t_schema
                 + "question (question_id, survey_id, group_id, parent_id, code, type, text, mandatory,"
                 + " question_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
             int pending = 0;
@@ -161,10 +161,10 @@ public final class ResultsRepository implements AutoCloseable {
     }
 
     private void insertResponses(SurveyData d) throws SQLException {
-        try (PreparedStatement rs = connection.prepareStatement("INSERT INTO " + S
+        try (PreparedStatement rs = connection.prepareStatement("INSERT INTO " + t_schema
                 + "response (survey_id, response_id, submit_date, last_page, start_language, completed, raw)"
                 + " VALUES (?, ?, ?, ?, ?, ?, ?::jsonb)");
-             PreparedStatement as = connection.prepareStatement("INSERT INTO " + S
+             PreparedStatement as = connection.prepareStatement("INSERT INTO " + t_schema
                 + "answer (survey_id, response_id, field_code, question_id, value) VALUES (?, ?, ?, ?, ?)")) {
             int pendingResponses = 0;
             for (SurveyData.Response r : d.responses) {
