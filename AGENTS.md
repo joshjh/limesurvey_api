@@ -69,6 +69,9 @@ A Java library and CLI that calls the LimeSurvey RemoteControl JSON-RPC API, whi
   - For `sync`, pair the responder with a throwaway Postgres container (own random password, spare local port) rather than the user's database, then remove both. Check mirroring, idempotency, rollback of a failing survey and that no token or IP data is stored.
   - Live authenticated testing against the container (typically `http://localhost:8080/index.php/admin/remotecontrol`) and the real database is done by the owner with their own credentials. Never read credentials from Docker secrets or ask for them in chat.
 - Never claim live verification that did not happen.
+- Never write any unit tests or other test classess unless the user explicity asked you to write it.
+- No not alter any existing tests if they are failing
+- run unit tests under the src/test/java patch when required in your development.  Make alterations in your code for tests that fail, but never change an existing unit test.
 
 ## Style
 

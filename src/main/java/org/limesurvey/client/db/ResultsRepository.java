@@ -21,7 +21,11 @@ public final class ResultsRepository implements AutoCloseable {
     private final Connection connection;
 
     public ResultsRepository(DbConfig config) throws SQLException {
-        this.connection = DriverManager.getConnection(config.url(), config.user(), config.password());
+        this(DriverManager.getConnection(config.url(), config.user(), config.password()));
+    }
+
+    ResultsRepository(Connection connection) throws SQLException {
+        this.connection = connection;
         this.connection.setAutoCommit(false);
     }
 
