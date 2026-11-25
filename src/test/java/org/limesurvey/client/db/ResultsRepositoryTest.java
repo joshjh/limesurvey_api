@@ -43,6 +43,7 @@ class ResultsRepositoryTest {
         assertEquals(1, jdbc.commits);
         assertEquals(0, jdbc.rollbacks);
         assertTrue(jdbc.schemaSql.contains("CREATE SCHEMA IF NOT EXISTS scio_limesurvey"));
+        repository.close();
     }
 
     @Test
@@ -62,6 +63,7 @@ class ResultsRepositoryTest {
         assertEquals(3, jdbc.statements.get(1).parameters.get(3));
         assertEquals("one survey failed", jdbc.statements.get(1).parameters.get(4));
         assertEquals(42L, jdbc.statements.get(1).parameters.get(5));
+        repository.close();
     }
 
     @Test
@@ -97,6 +99,7 @@ class ResultsRepositoryTest {
         assertEquals("Q1", answer.batches.get(0).get(3));
         assertEquals(10, answer.batches.get(0).get(4));
         assertEquals("yes", answer.batches.get(0).get(5));
+        repository.close();
     }
 
     @Test
@@ -111,6 +114,7 @@ class ResultsRepositoryTest {
         assertEquals("simulated write failure", error.getMessage());
         assertEquals(0, jdbc.commits);
         assertEquals(1, jdbc.rollbacks);
+        repository.close();
     }
 
     private static SurveyData surveySnapshot() {
@@ -151,6 +155,7 @@ class ResultsRepositoryTest {
         answer.value = "yes";
         response.answers.add(answer);
         data.responses.add(response);
+
         return data;
     }
 
@@ -237,7 +242,7 @@ class ResultsRepositoryTest {
                         return null;
                     }
                     case "executeBatch" -> {
-                        if (sql.contains(jdbc.failOnSql == null ? "\u0000" : jdbc.failOnSql)) {
+                        if (sql.contains(jdbc.failOnSql == null ? "\u0000" : this.jdbc.failOnSql)) {
                             throw new SQLException("simulated write failure");
                         }
                         return new int[batches.size()];
