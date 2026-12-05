@@ -4,7 +4,9 @@ A Java library and command-line client for the survey and response retrieval met
 
 ## Requirements and build
 
-- JDK 11 or newer and Maven.
+For a complete local Docker and Java setup, see [SETUP.md](SETUP.md).
+
+- JDK 26 or newer and Maven.
 - A reachable LimeSurvey instance with RemoteControl JSON-RPC enabled, and an account with the appropriate survey permissions.
 - For `sync`: a PostgreSQL server and a role allowed to create the `scio_limesurvey` schema.
 
@@ -13,7 +15,7 @@ mvn -B package
 java -jar target/limesurvey-client-1.0.0.jar --help
 ```
 
-If Maven is running with a JRE rather than a JDK, set `JAVA_HOME` to an installed JDK and add its `bin` directory to `PATH`. The build targets Java 11.
+If Maven is running with a JRE rather than a JDK, set `JAVA_HOME` to an installed JDK and add its `bin` directory to `PATH`. The build targets Java 26.
 
 ## Configuration
 
